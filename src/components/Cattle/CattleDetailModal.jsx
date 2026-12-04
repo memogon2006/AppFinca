@@ -14,6 +14,7 @@ import {
   calculateSaleCashFlow
 } from '../../services/calculations';
 import { getFarmMeatPrice } from '../../services/farmPriceService';
+import { getAnimalVaccinations } from '../../services/vaccinationService';
 import { DairyLactationChart } from '../Dairy/DairyLactationChart';
 import { 
   Scale, 
@@ -206,15 +207,8 @@ export function CattleDetailModal({
   const milkMetrics = calculateMilkMetrics(animal);
   const batchName = animal.entryBatch || animal.paddock || 'Ingreso #1';
 
-  // Vacunaciones y tratamientos sanitarios aplicados a este animal
-  const animalVaccinations = (vaccinations || []).filter(v => {
-    if (v.targetType === 'all') return true;
-    if (v.targetType === 'batch' && (v.batchName === animal.entryBatch || v.batchName === animal.paddock)) return true;
-    if (v.targetType === 'individual' && String(v.cattleId) === String(animal.id)) return true;
-    if (v.targetType === 'multiple' && (v.selectedCattleIds?.some(id => String(id) === String(animal.id)))) return true;
-    if (v.targetType === 'young_females' && animal.sex === 'Hembra') return true;
-    return false;
-  }).sort((a, b) => new Date(b.date) - new Date(a.date));
+  // Vacunaciones y tratamientos sanitarios aplicados a este animal (solo hasta la fecha de aplicación y si ya existía en finca)
+  const animalVaccinations = getAnimalVaccinations(animal, vaccinations);
 
   const femaleStatus = animal.femaleStatus || (
     animal.reproductiveStatus === 'Preñada' ? 'Gestación' : animal.milkingStatus === 'En ordeño' ? 'Producción de leche' : 'Vacía'

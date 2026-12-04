@@ -1,10 +1,20 @@
-export const CURRENT_APP_VERSION = "2.24.54";
+export const CURRENT_APP_VERSION = "2.24.55";
 export const CURRENT_BUILD_TIME = Date.now();
 
 /**
   * Historial de las últimas actualizaciones generadas en el sistema
   */
  export const APP_CHANGELOG = [
+  {
+    version: "2.24.55",
+    date: "03/12/2026",
+    title: "💉 Corrección de Vacunaciones en Crías Recién Nacidas y Nuevos Ingresos",
+    highlights: [
+      "Corte estricto por fecha de vacunación: las vacunas y tratamientos aplicados a 'Todo el Hato', por lote o a terneras ahora aplican únicamente a los animales que ya habían nacido o ingresado a la finca hasta la fecha de la vacunación.",
+      "Las crías recién nacidas y bovinos ingresados después de una jornada sanitaria ya no heredan vacunas históricas anteriores a su nacimiento o ingreso.",
+      "Foto exacta del hato vacunado: al registrar nuevas jornadas grupales, el sistema congela la lista exacta de bovinos presentes hasta esa fecha."
+    ]
+  },
   {
     version: "2.24.54",
     date: "03/11/2026",

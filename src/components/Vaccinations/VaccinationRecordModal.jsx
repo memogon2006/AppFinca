@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { triggerFeedback } from '../../services/soundService';
 import { formatCurrency, formatDate, getLocalDateString } from '../../services/calculations';
+import { isAnimalEligibleOnVaccinationDate, toDateOnly } from '../../services/vaccinationService';
 import { useScrollLock } from '../../hooks/useScrollLock';
 
 const VACCINE_OPTIONS = [
@@ -141,6 +142,12 @@ export function VaccinationRecordModal({
   // Animales activos
   const activeCattle = useMemo(() => cattle.filter(c => c.status === 'Activo'), [cattle]);
 
+  // Animales que ya existían en la finca para la fecha seleccionada de vacunación
+  const eligibleCattleOnDate = useMemo(
+    () => activeCattle.filter(c => isAnimalEligibleOnVaccinationDate(c, date)),
+    [activeCattle, date]
+  );
+
   // Cálculo reactivo de la fecha estimada de revacunación
   const computedBoosterDate = useMemo(() => {
     if (!requiresBooster || !date) return '';
@@ -170,19 +177,24 @@ export function VaccinationRecordModal({
     return Array.from(list);
   }, [activeCattle]);
 
-  // Hembras elegibles para brucelosis (terneras / novillas 3-9 meses aprox)
+  // Hembras elegibles para brucelosis (terneras / novillas 3-9 meses aprox a la fecha de vacunación)
   const youngFemales = useMemo(() => {
-    return activeCattle.filter(c => {
+    const refDateStr = toDateOnly(date);
+    const refDate = refDateStr ? new Date(refDateStr + 'T12:00:00') : new Date();
+    return eligibleCattleOnDate.filter(c => {
       if (c.sex !== 'Hembra') return false;
-      const cat = (c.category || '').toLowerCase();
-      if (cat.includes('ternera') || cat.includes('novilla')) return true;
       if (c.birthDate) {
-        const diffMonths = (new Date() - new Date(c.birthDate)) / (1000 * 60 * 60 * 24 * 30.4375);
-        return diffMonths >= 3 && diffMonths <= 9;
+        const bStr = toDateOnly(c.birthDate);
+        if (bStr) {
+          const bDate = new Date(bStr + 'T12:00:00');
+          const diffMonths = (refDate - bDate) / (1000 * 60 * 60 * 24 * 30.4375);
+          return diffMonths >= 2.5 && diffMonths <= 10;
+        }
       }
-      return false;
+      const cat = (c.category || '').toLowerCase();
+      return cat.includes('ternera') || cat.includes('novilla');
     });
-  }, [activeCattle]);
+  }, [eligibleCattleOnDate, date]);
 
   // Filtrado reactivo de animales para la selección múltiple
   const filteredActiveCattle = useMemo(() => {
@@ -276,18 +288,18 @@ export function VaccinationRecordModal({
     triggerFeedback('warning');
   };
 
-  // Calcular número de animales cubiertos
+  // Calcular número de animales cubiertos (solo animales ya presentes en finca hasta la fecha de la vacuna)
   const coveredCount = useMemo(() => {
-    if (targetType === 'all') return activeCattle.length;
+    if (targetType === 'all') return eligibleCattleOnDate.length;
     if (targetType === 'multiple') return selectedCattleIds.length;
-    if (targetType === 'young_females') return youngFemales.length > 0 ? youngFemales.length : Math.ceil(activeCattle.filter(c => c.sex === 'Hembra').length * 0.35);
+    if (targetType === 'young_females') return youngFemales.length;
     if (targetType === 'batch') {
       if (!selectedBatch) return 0;
-      return activeCattle.filter(c => (c.entryBatch || c.paddock) === selectedBatch).length;
+      return eligibleCattleOnDate.filter(c => (c.entryBatch || c.paddock) === selectedBatch).length;
     }
     if (targetType === 'individual') return selectedCattleId ? 1 : 0;
     return 0;
-  }, [targetType, activeCattle, selectedCattleIds, youngFemales, selectedBatch, selectedCattleId]);
+  }, [targetType, eligibleCattleOnDate, selectedCattleIds, youngFemales, selectedBatch, selectedCattleId]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -303,20 +315,31 @@ export function VaccinationRecordModal({
     }
 
     let targetLabel = 'Todo el hato';
+    let finalCattleIds = null;
     let selectedTags = [];
 
-    if (targetType === 'multiple') {
+    if (targetType === 'all') {
+      finalCattleIds = eligibleCattleOnDate.map(c => c.id);
+      selectedTags = eligibleCattleOnDate.map(c => c.tagNumber).filter(Boolean);
+    } else if (targetType === 'multiple') {
       targetLabel = `${selectedCattleIds.length} bovinos seleccionados`;
+      finalCattleIds = selectedCattleIds;
       selectedTags = activeCattle
         .filter(c => selectedCattleIds.some(id => String(id) === String(c.id)))
         .map(c => c.tagNumber);
     } else if (targetType === 'batch') {
       targetLabel = `Lote: ${selectedBatch || 'Sin lote'}`;
+      const batchAnimals = eligibleCattleOnDate.filter(c => (c.entryBatch || c.paddock) === selectedBatch);
+      finalCattleIds = batchAnimals.map(c => c.id);
+      selectedTags = batchAnimals.map(c => c.tagNumber).filter(Boolean);
     } else if (targetType === 'young_females') {
       targetLabel = 'Hembras jóvenes (Brucelosis 3-9m)';
+      finalCattleIds = youngFemales.map(c => c.id);
+      selectedTags = youngFemales.map(c => c.tagNumber).filter(Boolean);
     } else if (targetType === 'individual') {
       const single = activeCattle.find(c => String(c.id) === String(selectedCattleId));
       targetLabel = `Individual: ${single?.tagNumber || 'Bovino'}`;
+      finalCattleIds = selectedCattleId ? [selectedCattleId] : [];
       selectedTags = single?.tagNumber ? [single.tagNumber] : [];
     }
 
@@ -333,7 +356,7 @@ export function VaccinationRecordModal({
       targetLabel,
       batchName: targetType === 'batch' ? selectedBatch : (targetType === 'individual' ? selectedCattleId : 'Todo el Hato'),
       cattleId: targetType === 'individual' ? selectedCattleId : null,
-      selectedCattleIds: targetType === 'multiple' ? selectedCattleIds : (targetType === 'individual' ? [selectedCattleId] : null),
+      selectedCattleIds: Array.isArray(finalCattleIds) ? finalCattleIds : null,
       selectedTags: selectedTags.length > 0 ? selectedTags : null,
       animalCount: coveredCount,
       officialCycle: (selectedVaccineIds.includes('aftosa') || selectedVaccineIds.includes('brucelosis')) ? officialCycle : 'Plan Sanitario Interno',
@@ -559,7 +582,7 @@ export function VaccinationRecordModal({
               >
                 <Users className="w-4 h-4 mx-auto mb-1 opacity-80" />
                 <span className="text-xs block leading-tight">Todo el Hato</span>
-                <span className="text-[10px] opacity-75 font-semibold block">({activeCattle.length} cab.)</span>
+                <span className="text-[10px] opacity-75 font-semibold block">({eligibleCattleOnDate.length} cab.)</span>
               </button>
 
               {/* Opción 2: SELECCIÓN MÚLTIPLE PERSONALIZADA */}
@@ -774,10 +797,19 @@ export function VaccinationRecordModal({
                   <option value="">-- Selecciona el lote a vacunar --</option>
                   {batches.map(b => (
                     <option key={b} value={b}>
-                      Lote: {b} ({activeCattle.filter(c => (c.entryBatch || c.paddock) === b).length} bovinos)
+                      Lote: {b} ({eligibleCattleOnDate.filter(c => (c.entryBatch || c.paddock) === b).length} bovinos)
                     </option>
                   ))}
                 </select>
+              </div>
+            )}
+
+            {(targetType === 'all' || targetType === 'batch' || targetType === 'young_females') && (
+              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-[11px] text-emerald-900 dark:text-emerald-200">
+                <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span>
+                  Se registrará únicamente en los <strong>{coveredCount} bovinos</strong> ya presentes en la finca hasta el <strong>{formatDate(date)}</strong>. Las crías que nazcan o animales que ingresen después de esta fecha no heredarán esta vacuna.
+                </span>
               </div>
             )}
 
