@@ -1,10 +1,19 @@
-export const CURRENT_APP_VERSION = "2.24.55";
+export const CURRENT_APP_VERSION = "2.24.56";
 export const CURRENT_BUILD_TIME = Date.now();
 
 /**
   * Historial de las últimas actualizaciones generadas en el sistema
   */
  export const APP_CHANGELOG = [
+  {
+    version: "2.24.56",
+    date: "10/12/2026",
+    title: "⚖️ Historial de Báscula Rápida y Último Pesaje del Hato en Ficha Técnica",
+    highlights: [
+      "Nuevo Historial en Báscula Rápida: pestaña dedicada y cinta rápida con los últimos animales pesados, peso registrado, fecha, ganancia (+/- kg), agrupación por jornada y exportación a WhatsApp.",
+      "Integrado en la Ficha Técnica de cada bovino: tarjeta con el último pesaje del animal en Báscula Rápida + tabla y pestaña con el historial del último pesaje de todo el ganado pesado en Báscula Rápida (resaltando al bovino actual y permitiendo abrir la ficha de cualquier otro con un toque)."
+    ]
+  },
   {
     version: "2.24.55",
     date: "03/12/2026",

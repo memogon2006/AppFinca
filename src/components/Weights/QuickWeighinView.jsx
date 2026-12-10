@@ -34,8 +34,11 @@ import {
   DollarSign, 
   Pill, 
   CheckCheck,
-  RotateCcw
+  RotateCcw,
+  History
 } from 'lucide-react';
+import { QuickWeighHistoryPanel } from './QuickWeighHistoryPanel';
+import { getLatestQuickWeighingByAnimal } from '../../services/quickWeighHistoryService';
 
 const DRAFT_WEIGHTS_KEY = 'bovina_quick_weights_draft';
 
@@ -45,6 +48,7 @@ export function QuickWeighinView({
   onSaveBatchWeighings, 
   onSaveBatch,
   onSelectAnimal,
+  onDeleteWeight,
   onNavigate,
   currentUser,
   onOpenChecklist,
@@ -53,6 +57,15 @@ export function QuickWeighinView({
   const saveBatchFn = onSaveBatchWeighings || onSaveBatch;
   const activeCattle = cattle.filter(c => c.status === 'Activo');
   const dateInputRef = useRef(null);
+
+  // Vista activa del módulo: 'weigh' (Pesaje en vivo) | 'history' (Historial de Báscula Rápida)
+  const [viewMode, setViewMode] = useState('weigh');
+
+  // Últimos animales pesados en el módulo de Báscula Rápida
+  const latestQuickWeighs = useMemo(
+    () => getLatestQuickWeighingByAnimal(weighings, cattle),
+    [weighings, cattle]
+  );
 
   // Modo Checklist & Arqueo conectado a la Báscula
   const [enableChecklistMode, setEnableChecklistMode] = useState(false);
@@ -168,7 +181,8 @@ export function QuickWeighinView({
         date: weighDate,
         weight: wVal,
         conditionScore: 3.5,
-        notes: 'Pesaje rápido de báscula'
+        notes: 'Pesaje rápido de báscula',
+        source: 'quick_weigh'
       }]);
 
       // Si la dosis sanitaria o vacuna está activa, registrarla también para este animal
@@ -242,7 +256,8 @@ export function QuickWeighinView({
           date: weighDate,
           weight: wVal,
           conditionScore: 3.5,
-          notes: 'Pesaje masivo de báscula'
+          notes: 'Pesaje masivo de báscula',
+          source: 'quick_weigh'
         });
         savedIds[cattleId] = wVal;
       }
@@ -574,6 +589,134 @@ export function QuickWeighinView({
 
         </div>
       </div>
+
+      {/* Selector de Pestaña Principal: Pesaje en Vivo vs Historial de Báscula Rápida */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setViewMode('weigh')}
+            className={`flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition cursor-pointer ${
+              viewMode === 'weigh'
+                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Zap className="w-4 h-4" />
+            <span>Pesaje en Vivo ({activeCattle.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setViewMode('history')}
+            className={`flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition cursor-pointer ${
+              viewMode === 'history'
+                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <History className="w-4 h-4" />
+            <span>Historial de Pesados</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+              viewMode === 'history'
+                ? 'bg-white/20 text-white'
+                : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+            }`}>
+              {latestQuickWeighs.length}
+            </span>
+          </button>
+        </div>
+
+        {latestQuickWeighs.length > 0 && viewMode === 'weigh' && (
+          <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400 font-bold px-2">
+            <span>🕒 Último pesaje:</span>
+            <strong className="text-slate-900 dark:text-white">
+              #{latestQuickWeighs[0].tagNumber} ({latestQuickWeighs[0].weight} kg • {formatDate(latestQuickWeighs[0].date)})
+            </strong>
+          </div>
+        )}
+      </div>
+
+      {/* VISTA DE HISTORIAL COMPLETO DE BÁSCULA RÁPIDA */}
+      {viewMode === 'history' ? (
+        <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 animate-fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400">
+                <History className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                  Historial de Últimos Animales Pesados en Báscula Rápida
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                  Consulta los pesos registrados por animal, por jornada o en la bitácora completa. Toca cualquier bovino para abrir su ficha técnica.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <QuickWeighHistoryPanel
+            cattle={cattle}
+            weighings={weighings}
+            onSelectAnimal={onSelectAnimal}
+            onDeleteWeight={onDeleteWeight}
+            farmName={currentUser?.farmName || 'Finca Ganadera'}
+          />
+        </div>
+      ) : (
+        <>
+
+      {/* Cinta Rápida de Últimos Animales Pesados (acceso directo desde Pesaje en Vivo) */}
+      {latestQuickWeighs.length > 0 && (
+        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-slate-50 dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900 border border-emerald-200 dark:border-emerald-800/60 space-y-2.5 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <History className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span className="text-xs font-black uppercase tracking-wider text-emerald-900 dark:text-emerald-300">
+                Últimos Animales Pesados en Báscula Rápida
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setViewMode('history')}
+              className="text-xs font-black text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <span>Ver historial completo ({latestQuickWeighs.length})</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            {latestQuickWeighs.slice(0, 8).map(item => (
+              <button
+                key={item.cattleId}
+                type="button"
+                onClick={() => item.animal && onSelectAnimal && onSelectAnimal(item.animal)}
+                className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-emerald-200 dark:border-slate-700 hover:border-emerald-500 transition shadow-xs flex items-center gap-2.5 shrink-0 cursor-pointer text-left"
+                title={`Abrir ficha técnica de #${item.tagNumber}`}
+              >
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-black text-slate-950 dark:text-white">#{item.tagNumber}</span>
+                    <span className="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[11px] font-black">
+                      {item.weight} kg
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1 mt-0.5">
+                    <span>{formatDate(item.date)}</span>
+                    {item.diffKg !== null && (
+                      <span className={item.diffKg >= 0 ? 'text-emerald-600 dark:text-emerald-400 font-black' : 'text-rose-600 dark:text-rose-400 font-black'}>
+                        • {item.diffKg >= 0 ? `+${item.diffKg} kg` : `${item.diffKg} kg`}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* BARRA FLOTANTE DE AUDITORÍA / CHECKLIST SI ESTÁ ACTIVO */}
       {enableChecklistMode && (
@@ -1218,6 +1361,8 @@ export function QuickWeighinView({
               );
             })}
           </div>
+        </>
+      )}
         </>
       )}
 

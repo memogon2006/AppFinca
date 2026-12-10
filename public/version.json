@@ -1,5 +1,5 @@
 {
-  "version": "2.24.55",
-  "buildTime": 1796345200000,
-  "description": "💉 Trazabilidad Sanitaria por Fecha: las vacunas grupales solo aplican a bovinos nacidos o ingresados hasta la fecha de vacunación; las crías nuevas nacen sin vacunas previas"
+  "version": "2.24.56",
+  "buildTime": 1796910950000,
+  "description": "⚖️ Historial de Báscula Rápida: pestaña y cinta de últimos animales pesados en Báscula Rápida e historial del último pesaje del ganado en cada Ficha Técnica"
 }

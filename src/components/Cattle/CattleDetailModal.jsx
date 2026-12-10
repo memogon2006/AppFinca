@@ -58,6 +58,8 @@ import {
 } from 'recharts';
 import { useAuth } from '../../context/AuthContext';
 import { SettlementDetailCard, getSettlementCardPropsFromAnimal } from '../Finances/SettlementDetailCard';
+import { QuickWeighHistoryPanel } from '../Weights/QuickWeighHistoryPanel';
+import { getAnimalQuickWeighSummary, getLatestQuickWeighingByAnimal } from '../../services/quickWeighHistoryService';
 
 export function CattleDetailModal({ 
   isOpen, 
@@ -75,6 +77,7 @@ export function CattleDetailModal({
   onRevertDeath, 
   onDelete, 
   onDeleteWeight, 
+  onSelectAnimal,
   onOpenCalving,
   onOpenBranding,
   isDark = false,
@@ -197,6 +200,17 @@ export function CattleDetailModal({
       ratingColor
     };
   }, [offspring, animal, weighings]);
+
+  // Historial de Báscula Rápida: último pesaje de este animal y de todo el ganado pesado en Báscula Rápida
+  const animalQuickWeigh = useMemo(
+    () => getAnimalQuickWeighSummary(animal, weighings),
+    [animal, weighings]
+  );
+
+  const latestQuickWeighAll = useMemo(
+    () => getLatestQuickWeighingByAnimal(weighings, allCattle),
+    [weighings, allCattle]
+  );
 
   if (!isOpen || !animal) return null;
 
@@ -503,6 +517,18 @@ export function CattleDetailModal({
             <span>Pesajes Continuos ({uniqueChartData.length})</span>
           </button>
 
+          <button
+            onClick={() => setActiveTab('quickWeighHistory')}
+            className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap transition min-h-[38px] cursor-pointer ${
+              activeTab === 'quickWeighHistory'
+                ? 'bg-teal-600 text-white shadow-md'
+                : 'text-teal-800 dark:text-teal-300 hover:text-teal-950 dark:hover:text-teal-100 hover:bg-teal-50 dark:hover:bg-teal-950/40'
+            }`}
+          >
+            <Zap className="w-4 h-4" />
+            <span>Báscula Rápida ({latestQuickWeighAll.length})</span>
+          </button>
+
           {/* PESTAÑA EXCLUSIVA PARA HEMBRAS */}
           {animal.sex === 'Hembra' && (
             <button
@@ -575,6 +601,55 @@ export function CattleDetailModal({
         {/* 1. Control de Pesos Continuos */}
         {activeTab === 'weights' && (
           <div className="space-y-4">
+            {/* Tarjeta Destacada: Último Pesaje en Báscula Rápida de este bovino + acceso directo al historial general */}
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-teal-50 via-emerald-50/70 to-slate-50 dark:from-teal-950/40 dark:via-emerald-950/30 dark:to-slate-900 border border-teal-200 dark:border-teal-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+              <div className="flex items-start gap-2.5">
+                <div className="p-2 rounded-xl bg-teal-600 text-white shadow-sm shrink-0">
+                  <Zap className="w-4 h-4" />
+                </div>
+                <div className="text-xs">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-teal-800 dark:text-teal-300 block">
+                    Último Pesaje en Báscula Rápida (Este Bovino)
+                  </span>
+                  {animalQuickWeigh.latest ? (
+                    <div className="flex items-center gap-2 flex-wrap mt-0.5">
+                      <span className="text-base font-black text-slate-950 dark:text-white">
+                        {animalQuickWeigh.latest.weight} kg
+                      </span>
+                      <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                        • {formatDate(animalQuickWeigh.latest.date)}
+                      </span>
+                      {animalQuickWeigh.latest.diffKg !== null && (
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                          animalQuickWeigh.latest.diffKg >= 0
+                            ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300'
+                        }`}>
+                          {animalQuickWeigh.latest.diffKg >= 0 ? `+${animalQuickWeigh.latest.diffKg} kg` : `${animalQuickWeigh.latest.diffKg} kg`}
+                        </span>
+                      )}
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
+                        ({animalQuickWeigh.count} {animalQuickWeigh.count === 1 ? 'pesaje' : 'pesajes'} en báscula rápida)
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="text-xs font-bold text-slate-600 dark:text-slate-400 mt-0.5">
+                      Este bovino aún no ha sido pesado desde el módulo de Báscula Rápida.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('quickWeighHistory')}
+                className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer shrink-0"
+              >
+                <Zap className="w-3.5 h-3.5" />
+                <span>Ver Último Pesaje del Hato ({latestQuickWeighAll.length})</span>
+              </button>
+            </div>
+
             {uniqueChartData.length > 0 ? (
               <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shadow-sm">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 mb-3 flex items-center justify-between">
@@ -804,6 +879,80 @@ export function CattleDetailModal({
                 </div>
               </div>
             )}
+
+            {/* HISTORIAL DEL ÚLTIMO PESAJE DE TODO EL GANADO EN BÁSCULA RÁPIDA */}
+            <div className="pt-2 space-y-2.5 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                <h5 className="font-black text-xs uppercase tracking-wider text-teal-800 dark:text-teal-300 flex items-center gap-1.5">
+                  <Zap className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                  <span>Historial del Último Pesaje en Báscula Rápida (Todo el Ganado Pesado)</span>
+                </h5>
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  {latestQuickWeighAll.length} {latestQuickWeighAll.length === 1 ? 'bovino pesado' : 'bovinos pesados'} en báscula rápida
+                </span>
+              </div>
+
+              <QuickWeighHistoryPanel
+                cattle={allCattle}
+                weighings={weighings}
+                currentAnimalId={animal.id}
+                compact
+                onSelectAnimal={(selected) => {
+                  if (onSelectAnimal && selected) {
+                    onSelectAnimal(selected);
+                  } else if (selected) {
+                    setAncestorModalAnimal(selected);
+                  }
+                }}
+                farmName={currentUser?.farmName || 'Finca Ganadera'}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* 1B. Pestaña Dedicada: Historial del Último Pesaje en Báscula Rápida (Todo el Ganado) */}
+        {activeTab === 'quickWeighHistory' && (
+          <div className="space-y-4 animate-in fade-in duration-200">
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-teal-50 via-emerald-50/70 to-slate-50 dark:from-teal-950/40 dark:via-emerald-950/30 dark:to-slate-900 border border-teal-200 dark:border-teal-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <div className="p-2 rounded-xl bg-teal-600 text-white shadow-sm shrink-0">
+                  <Zap className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                    Historial del Último Pesaje en Báscula Rápida — Todo el Ganado
+                  </h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                    {animalQuickWeigh.latest ? (
+                      <>
+                        Bovino actual <strong>#{animal.tagNumber}</strong>: último peso en báscula rápida de{' '}
+                        <strong className="text-emerald-700 dark:text-emerald-400">{animalQuickWeigh.latest.weight} kg</strong> el{' '}
+                        <strong>{formatDate(animalQuickWeigh.latest.date)}</strong>.
+                      </>
+                    ) : (
+                      <>
+                        El bovino actual <strong>#{animal.tagNumber}</strong> aún no registra pesajes en Báscula Rápida. Aquí puedes consultar el último pesaje de todo el hato pesado en ese módulo.
+                      </>
+                    )}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <QuickWeighHistoryPanel
+              cattle={allCattle}
+              weighings={weighings}
+              currentAnimalId={animal.id}
+              onDeleteWeight={onDeleteWeight}
+              onSelectAnimal={(selected) => {
+                if (onSelectAnimal && selected) {
+                  onSelectAnimal(selected);
+                } else if (selected) {
+                  setAncestorModalAnimal(selected);
+                }
+              }}
+              farmName={currentUser?.farmName || 'Finca Ganadera'}
+            />
           </div>
         )}
 

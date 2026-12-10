@@ -1468,6 +1468,8 @@ export default function App() {
         weight: parseFloat(item.weight),
         conditionScore: item.conditionScore || 3.5,
         notes: item.notes || 'Pesaje rápido de báscula',
+        source: item.source || 'quick_weigh',
+        createdAt: new Date().toISOString(),
       });
 
       const allWeighs = await db.weighings.where('cattleId').equals(String(targetId)).toArray();
@@ -2993,6 +2995,7 @@ export default function App() {
             onSaveBatchWeighings={handleSaveBatchWeighings}
             onSaveBatch={handleSaveBatchWeighings}
             onSelectAnimal={handleSelectAnimal}
+            onDeleteWeight={handleDeleteWeight}
             onNavigate={setCurrentView}
             currentUser={currentUser}
             onOpenChecklist={() => setIsChecklistOpen(true)}
@@ -3135,6 +3138,7 @@ export default function App() {
           onRevertDeath={handleRevertDeath}
           onDelete={handleDeleteAnimal}
           onDeleteWeight={handleDeleteWeight}
+          onSelectAnimal={handleSelectAnimal}
           onOpenGlossary={() => setIsGlossaryOpen(true)}
           onOpenCalving={handleOpenCalving}
           onOpenBranding={handleOpenBranding}
