@@ -1282,6 +1282,7 @@ export function QuickWeighinView({
                       <div className="relative flex-1">
                         <input
                           type="number"
+                          inputMode="decimal"
                           step="0.5"
                           placeholder={isRegistered ? `Registrado: ${registeredWeight} kg` : "Nuevo peso (kg)"}
                           value={currentWeightInput}
@@ -1292,7 +1293,7 @@ export function QuickWeighinView({
                               handleSaveSingle(animal);
                             }
                           }}
-                          className={`w-full px-3 py-2 rounded-xl text-sm font-extrabold border bg-slate-50 dark:bg-slate-950/80 focus:outline-none transition-all ${
+                          className={`w-full px-3 py-2.5 min-h-[46px] rounded-xl text-base sm:text-sm font-extrabold border bg-slate-50 dark:bg-slate-950/80 focus:outline-none transition-all ${
                             isRegistered
                               ? 'border-emerald-400 text-emerald-700 dark:text-emerald-300 ring-2 ring-emerald-400/30'
                               : hasTypedWeight 
@@ -1309,7 +1310,7 @@ export function QuickWeighinView({
                       <button
                         onClick={() => handleSaveSingle(animal)}
                         disabled={saving || (!hasTypedWeight && !isRegistered)}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-black shadow-sm transition-all duration-200 flex items-center gap-1 cursor-pointer ${
+                        className={`px-4 py-2.5 min-h-[46px] rounded-xl text-xs font-black shadow-sm transition-all duration-200 flex items-center gap-1 cursor-pointer ${
                           isRegistered && !hasTypedWeight
                             ? 'bg-emerald-500 text-slate-950 font-black shadow-md shadow-emerald-500/30'
                             : !hasTypedWeight

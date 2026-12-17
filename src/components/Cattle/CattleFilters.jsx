@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, X, RefreshCw, Calendar, ChevronDown, ChevronUp, Tag } from 'lucide-react';
+import { Search, X, RefreshCw, Calendar, ChevronDown, ChevronUp, Tag, SlidersHorizontal } from 'lucide-react';
 import { PRODUCTION_TYPES } from '../../types/cattle';
 import { useAuth } from '../../context/AuthContext';
 import { useActiveModules, MODULE_KEYS } from '../../services/moduleService';
@@ -7,7 +7,7 @@ import { useActiveModules, MODULE_KEYS } from '../../services/moduleService';
 export function CattleFilters({ filters, setFilters, owners = [], breeds = [], entryBatches = [] }) {
   const { isWorker } = useAuth();
   const { isModuleActive } = useActiveModules();
-  const [showDateFilters, setShowDateFilters] = useState(false);
+  const [showMobileAdvanced, setShowMobileAdvanced] = useState(false);
 
   const handleClear = () => {
     setFilters({
@@ -40,8 +40,21 @@ export function CattleFilters({ filters, setFilters, owners = [], breeds = [], e
 
   const hasActiveDates = filters.entryDateStart || filters.entryDateEnd || filters.saleDateStart || filters.saleDateEnd;
 
+  const advancedFilterCount = [
+    filters.origin,
+    filters.breed,
+    filters.sex,
+    filters.productionType,
+    filters.reproductiveStatus,
+    filters.owner,
+    filters.performanceFilter,
+    filters.saleType,
+    filters.isBreedingOnly,
+    hasActiveDates
+  ].filter(Boolean).length;
+
   return (
-    <div className="space-y-3 bg-white dark:bg-slate-900/90 p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-lg backdrop-blur-md">
+    <div className="space-y-2.5 sm:space-y-3 bg-white dark:bg-slate-900/90 p-3 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-lg backdrop-blur-md">
       {/* Search and Quick Toggles */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
         {/* Selector de Modo de Búsqueda y Barra Adaptativa (Exclusivo: Arete o Fecha) */}
@@ -128,7 +141,7 @@ export function CattleFilters({ filters, setFilters, owners = [], breeds = [], e
         </div>
 
         {/* Status Filter Tabs (Activo, Vendido, Muerto, Todos) */}
-        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950/80 p-1 rounded-xl border border-slate-200 dark:border-slate-700 self-stretch lg:self-auto justify-center overflow-x-auto shrink-0">
+        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950/80 p-1 rounded-xl border border-slate-200 dark:border-slate-700 self-stretch lg:self-auto justify-between sm:justify-center overflow-x-auto no-scrollbar shrink-0">
           {[
             { id: 'Activo', label: 'En Finca' },
             { id: 'Vendido', label: 'Vendidos' },
@@ -138,7 +151,7 @@ export function CattleFilters({ filters, setFilters, owners = [], breeds = [], e
             <button
               key={tab.id}
               onClick={() => setFilters(prev => ({ ...prev, status: tab.id, saleType: '' }))}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition min-h-[34px] cursor-pointer ${
+              className={`flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition min-h-[36px] cursor-pointer ${
                 filters.status === tab.id
                   ? 'bg-emerald-600 text-white shadow-sm font-black'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -149,6 +162,42 @@ export function CattleFilters({ filters, setFilters, owners = [], breeds = [], e
           ))}
         </div>
       </div>
+
+      {/* Botón móvil compacto para mostrar/ocultar filtros avanzados */}
+      <div className="sm:hidden flex items-center justify-between gap-2 pt-0.5">
+        <button
+          type="button"
+          onClick={() => setShowMobileAdvanced(prev => !prev)}
+          className={`flex-1 py-2 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer ${
+            showMobileAdvanced || advancedFilterCount > 0
+              ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+              : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+          }`}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          <span>{showMobileAdvanced ? 'Ocultar filtros avanzados' : 'Filtros avanzados (Raza, Sexo, Fechas...)'}</span>
+          {advancedFilterCount > 0 && (
+            <span className="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-black">
+              {advancedFilterCount}
+            </span>
+          )}
+          {showMobileAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+        </button>
+
+        {isFiltered && (
+          <button
+            type="button"
+            onClick={handleClear}
+            className="py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-black flex items-center gap-1 cursor-pointer shrink-0 active:scale-95"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Limpiar</span>
+          </button>
+        )}
+      </div>
+
+      {/* Panel de Filtros Avanzados (colapsado por defecto en móvil, siempre abierto en escritorio) */}
+      <div className={`${showMobileAdvanced ? 'block' : 'hidden'} sm:block space-y-3`}>
 
       {/* Píldoras de Filtro Rápido de Rendimiento y Meta 480 kg */}
       {filters.status === 'Activo' && (isModuleActive(MODULE_KEYS.WEIGHTS) || isModuleActive(MODULE_KEYS.CEBA_BATCHES)) && (
@@ -428,6 +477,7 @@ export function CattleFilters({ filters, setFilters, owners = [], breeds = [], e
             <RefreshCw className="w-3.5 h-3.5" /> Limpiar Filtros
           </button>
         )}
+      </div>
       </div>
     </div>
   );

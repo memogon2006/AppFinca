@@ -1,10 +1,22 @@
-export const CURRENT_APP_VERSION = "2.24.56";
+export const CURRENT_APP_VERSION = "2.24.57";
 export const CURRENT_BUILD_TIME = Date.now();
 
 /**
   * Historial de las últimas actualizaciones generadas en el sistema
   */
  export const APP_CHANGELOG = [
+  {
+    version: "2.24.57",
+    date: "17/12/2026",
+    title: "📱 Experiencia Móvil Rediseñada (Estilo App Nativa)",
+    highlights: [
+      "Nueva Barra de Navegación Inferior fija en celular (Inicio, Ganado, botón central '+' de acciones rápidas, Báscula y Menú completo) para manejar la finca con una sola mano.",
+      "Encabezado superior limpio en móvil sin botones amontonados y nombre de finca totalmente legible.",
+      "Tablero Principal optimizado: cuadrícula compacta 2×2 de acciones clave (con desplegable para el resto) y KPIs en 2 columnas para ver todo sin scroll infinito.",
+      "Filtros avanzados colapsables en móvil en el inventario de ganado y cinta horizontal fluida de resumen.",
+      "Tablas deslizables horizontalmente en Ficha Técnica y Censo ICA (ya no se cortan columnas), teclado numérico directo en Báscula Rápida y bloqueo del zoom automático en iPhone/Android."
+    ]
+  },
   {
     version: "2.24.56",
     date: "10/12/2026",

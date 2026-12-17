@@ -310,8 +310,8 @@ export function CattleListView({
       {/* Barra de Herramientas y Resumen Unificada */}
       <div className="custom-card p-2.5 sm:p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-3 shadow-sm border border-slate-200/80 dark:border-slate-800">
         
-        {/* Indicadores Resumen a la Izquierda */}
-        <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs flex-wrap">
+        {/* Indicadores Resumen: cinta deslizable fluida en móvil, envolvente en escritorio */}
+        <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
           <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl font-extrabold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm whitespace-nowrap">
             Total: <strong className="text-slate-950 dark:text-white font-black">{summary.totalCount}</strong> {summary.totalCount === 1 ? 'bovino' : 'bovinos'}
           </span>
@@ -387,11 +387,12 @@ export function CattleListView({
           {onOpenCalving && (
             <button
               onClick={() => onOpenCalving(null)}
-              className="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-black text-xs flex items-center gap-1 sm:gap-1.5 shadow-md shadow-pink-600/20 transition cursor-pointer whitespace-nowrap min-h-[36px] sm:min-h-[38px] active:scale-95"
+              className="px-3 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-black text-xs flex items-center gap-1 sm:gap-1.5 shadow-md shadow-pink-600/20 transition cursor-pointer whitespace-nowrap min-h-[40px] sm:min-h-[38px] active:scale-95"
               title="Registrar nuevo nacimiento / parto y programar destete automático"
             >
               <Baby className="w-3.5 h-3.5 shrink-0 text-pink-200" />
-              <span>🍼 Registrar Parto</span>
+              <span className="sm:hidden">Parto</span>
+              <span className="hidden sm:inline">🍼 Registrar Parto</span>
             </button>
           )}
 
@@ -399,11 +400,12 @@ export function CattleListView({
           {isModuleActive(MODULE_KEYS.CEBA_BATCHES) && onOpenBatchEntry && (
             <button
               onClick={onOpenBatchEntry}
-              className="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs flex items-center gap-1 sm:gap-1.5 shadow-md shadow-teal-600/20 transition cursor-pointer whitespace-nowrap min-h-[36px] sm:min-h-[38px]"
+              className="px-3 sm:px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs flex items-center gap-1 sm:gap-1.5 shadow-md shadow-teal-600/20 transition cursor-pointer whitespace-nowrap min-h-[40px] sm:min-h-[38px] active:scale-95"
               title="Registrar un lote completo de bovinos con cálculo por kilo o precio fijo"
             >
               <PackagePlus className="w-3.5 h-3.5 shrink-0" />
-              <span>📦 Ingreso de Lote de Bovinos</span>
+              <span className="sm:hidden">Lote</span>
+              <span className="hidden sm:inline">📦 Ingreso de Lote de Bovinos</span>
             </button>
           )}
 
@@ -411,11 +413,12 @@ export function CattleListView({
           {handleOpenNewAnimalSafe && (
             <button
               onClick={handleOpenNewAnimalSafe}
-              className="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1 sm:gap-1.5 shadow-md shadow-emerald-600/30 transition cursor-pointer whitespace-nowrap min-h-[36px] sm:min-h-[38px]"
+              className="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1 sm:gap-1.5 shadow-md shadow-emerald-600/30 transition cursor-pointer whitespace-nowrap min-h-[40px] sm:min-h-[38px] active:scale-95"
               title="Registrar un nuevo bovino individual"
             >
               <PlusCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>+ Ingreso de Bovino Individual</span>
+              <span className="sm:hidden">+ Bovino</span>
+              <span className="hidden sm:inline">+ Ingreso de Bovino Individual</span>
             </button>
           )}
         </div>

@@ -1,5 +1,5 @@
 {
-  "version": "2.24.56",
-  "buildTime": 1796910950000,
-  "description": "⚖️ Historial de Báscula Rápida: pestaña y cinta de últimos animales pesados en Báscula Rápida e historial del último pesaje del ganado en cada Ficha Técnica"
+  "version": "2.24.57",
+  "buildTime": 1797545500000,
+  "description": "📱 Rediseño Móvil Nativo: barra inferior táctil con botón rápido '+', cabecera limpia, KPIs en 2 columnas, filtros colapsables, tablas deslizables y adiós al zoom automático en celular"
 }

@@ -65,15 +65,20 @@ export function Navbar({
   const scrollPositionRef = useRef(0);
   const isLockedRef = useRef(false);
 
-  // Cerrar sidebar con la tecla Escape
+  // Cerrar sidebar con Escape y abrirlo desde la barra inferior móvil
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isSidebarOpen) {
         setIsSidebarOpen(false);
       }
     };
+    const handleOpenMobileMenu = () => setIsSidebarOpen(true);
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('ganado_open_mobile_menu', handleOpenMobileMenu);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('ganado_open_mobile_menu', handleOpenMobileMenu);
+    };
   }, [isSidebarOpen]);
 
   // Bloqueo y restauración limpia de scroll de la página de fondo al abrir el menú lateral
@@ -208,9 +213,9 @@ export function Navbar({
       {/* ========================================================================= */}
       {/* 1. TOP HEADER (Limpio, elegante, con botón hamburguesa siempre accesible)  */}
       {/* ========================================================================= */}
-      <header className="sticky top-0 left-0 right-0 z-40 w-full bg-gradient-to-r from-emerald-900 via-teal-950 to-emerald-950 text-white backdrop-blur-md border-b-2 border-emerald-500/30 shadow-lg shadow-emerald-950/25 transition-all duration-200">
-        <div className="w-full mx-auto px-2 sm:px-4 lg:px-6 max-w-[1700px]">
-          <div className="flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-2">
+      <header className="sticky top-0 left-0 right-0 z-40 w-full bg-gradient-to-r from-emerald-900 via-teal-950 to-emerald-950 text-white backdrop-blur-md border-b-2 border-emerald-500/30 shadow-lg shadow-emerald-950/25 transition-all duration-200 pt-safe">
+        <div className="w-full mx-auto px-3 sm:px-4 lg:px-6 max-w-[1700px]">
+          <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
             
             {/* LADO IZQUIERDO: Botón Menú Hamburguesa (Compacto en móvil, completo en PC) */}
             <div className="flex items-center shrink-0">
@@ -218,7 +223,7 @@ export function Navbar({
                 onClick={() => setIsSidebarOpen(true)}
                 title="Abrir Menú Principal"
                 aria-label="Abrir Menú Principal"
-                className="flex items-center justify-center gap-1.5 sm:gap-2 p-2 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white border-2 border-emerald-300 shadow-md shadow-emerald-950/40 cursor-pointer transition-all duration-150 active:scale-95 group shrink-0 h-9 sm:h-auto min-w-[36px] sm:min-w-[110px]"
+                className="flex items-center justify-center gap-1.5 sm:gap-2 p-2 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white border border-emerald-300/70 sm:border-2 shadow-md shadow-emerald-950/40 cursor-pointer transition-all duration-150 active:scale-95 group shrink-0 h-10 w-10 sm:h-auto sm:w-auto sm:min-w-[110px]"
               >
                 <Menu className="w-5 h-5 text-white stroke-[2.5] group-hover:scale-110 transition-transform shrink-0" />
                 <span className="hidden sm:inline text-xs sm:text-sm font-black uppercase tracking-wider text-white select-none">
@@ -230,21 +235,21 @@ export function Navbar({
             {/* CENTRO: Logo, Nombre de Finca y Métricas Rápidas (Espacioso y sin solaparse) */}
             <div 
               onClick={() => handleNavigate('dashboard')}
-              className="flex-1 flex items-center justify-center gap-1.5 sm:gap-2.5 cursor-pointer group min-w-0 px-1 sm:px-2 overflow-hidden"
+              className="flex-1 flex items-center justify-start sm:justify-center gap-2 sm:gap-2.5 cursor-pointer group min-w-0 px-0.5 sm:px-2 overflow-hidden"
               title="Ir al Tablero Principal"
             >
-              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-white/10 border border-emerald-400/40 p-0.5 shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 active:scale-95 transition overflow-hidden backdrop-blur-sm">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 border border-emerald-400/40 p-0.5 shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 active:scale-95 transition overflow-hidden backdrop-blur-sm">
                 <img src="/icon-192.png" alt="Logo" className="w-full h-full object-cover rounded-lg" />
               </div>
 
-              <div className="flex flex-col items-center sm:items-start justify-center min-w-0">
-                <h1 className="text-xs sm:text-sm md:text-base font-black tracking-tight text-white uppercase truncate max-w-[120px] xs:max-w-[160px] sm:max-w-[280px] md:max-w-[400px] group-hover:text-emerald-300 transition leading-tight drop-shadow-sm text-center sm:text-left">
+              <div className="flex flex-col items-start justify-center min-w-0">
+                <h1 className="text-[13px] sm:text-sm md:text-base font-black tracking-tight text-white uppercase truncate max-w-[175px] sm:max-w-[280px] md:max-w-[400px] group-hover:text-emerald-300 transition leading-tight drop-shadow-sm">
                   {currentUser?.farmName || 'INVENTARIO BOVINO'}
                 </h1>
 
-                <div className="text-[10px] text-emerald-200 flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 font-medium mt-0.5">
+                <div className="text-[10px] text-emerald-200 flex items-center justify-start gap-1.5 font-medium mt-0.5">
                   {/* Contador Activo */}
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md bg-emerald-500/25 text-emerald-200 font-bold border border-emerald-400/30 text-[9px] sm:text-[10px] whitespace-nowrap backdrop-blur-sm">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md bg-emerald-500/25 text-emerald-200 font-bold border border-emerald-400/30 text-[10px] whitespace-nowrap backdrop-blur-sm">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span>{activeCattleCount} {activeCattleCount === 1 ? 'animal' : 'animales'}</span>
                   </span>
@@ -261,15 +266,15 @@ export function Navbar({
 
 
 
-            {/* LADO DERECHO: Acciones Directas y Perfil (Adaptado a móvil y escritorio) */}
-            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {/* LADO DERECHO: Acciones Directas y Perfil (Limpio en móvil, completo en escritorio) */}
+            <div className="flex items-center gap-1.5 shrink-0">
               
-              {/* Botón Maestro SuperAdmin (Solo para criaderosantateresa21@gmail.com) */}
+              {/* Botón Maestro SuperAdmin (Escritorio; en móvil accesible desde el Menú Lateral) */}
               {isSuperAdmin && (
                 <button
                   onClick={() => handleNavigate('superadmin')}
                   title="Centro de Monitoreo SuperAdmin (Exclusivo)"
-                  className={`px-2 py-1.5 sm:px-3 rounded-xl text-xs font-black flex items-center gap-1.5 border transition cursor-pointer shrink-0 backdrop-blur-sm shadow-md active:scale-95 ${
+                  className={`hidden sm:flex px-3 py-1.5 rounded-xl text-xs font-black items-center gap-1.5 border transition cursor-pointer shrink-0 backdrop-blur-sm shadow-md active:scale-95 ${
                     currentView === 'superadmin'
                       ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 border-amber-300 shadow-amber-950/40 ring-2 ring-amber-400/50'
                       : 'bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 border-amber-400/50 shadow-amber-950/20'
@@ -280,22 +285,23 @@ export function Navbar({
                 </button>
               )}
 
-              {/* Botón Principal: + Registrar Bovino */}
+              {/* Botón Principal: + Registrar Bovino (En móvil está en el botón "+" central inferior) */}
               <button
                 onClick={onOpenNewAnimal}
-                className="p-1.5 sm:py-1.5 sm:px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.97] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-950/30 border border-emerald-300/40 h-9 sm:h-auto min-h-[34px] min-w-[34px] cursor-pointer whitespace-nowrap transition"
+                className="hidden sm:flex py-1.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.97] text-white font-black text-xs items-center justify-center gap-1.5 shadow-md shadow-emerald-950/30 border border-emerald-300/40 min-h-[36px] cursor-pointer whitespace-nowrap transition"
                 title="Registrar un nuevo animal al inventario"
               >
                 <PlusCircle className="w-4 h-4 shrink-0 text-white" />
-                <span className="hidden sm:inline">Registrar Bovino</span>
+                <span>Registrar Bovino</span>
               </button>
 
               {/* Botón Sincronización Nube */}
               <button
                 onClick={onManualSync}
                 disabled={isSyncing}
+                aria-label="Sincronizar con la nube"
                 title={isSyncing ? 'Sincronizando con la nube...' : 'Sincronizar datos con la nube'}
-                className="p-1.5 sm:p-2 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 text-white border border-white/20 flex items-center justify-center h-9 w-9 sm:h-auto sm:w-auto min-h-[34px] min-w-[34px] cursor-pointer transition shrink-0 backdrop-blur-sm"
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 text-white border border-white/20 flex items-center justify-center h-10 w-10 sm:h-auto sm:w-auto sm:min-h-[36px] sm:min-w-[36px] cursor-pointer transition shrink-0 backdrop-blur-sm active:scale-95"
               >
                 {isSyncing ? (
                   <RefreshCw className="w-4 h-4 text-emerald-300 animate-spin" />

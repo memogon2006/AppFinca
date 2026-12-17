@@ -22,6 +22,7 @@ import { useAuth } from './context/AuthContext';
 import { cloudPushData, syncCloudAndLocal, markPendingSync, markPendingDelete, isInitialPullCompleted, hasPendingSync, purgeForeignLocalData } from './services/cloudSync';
 import { AuthView } from './components/Auth/AuthView';
 import { Navbar } from './components/Navbar';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { DashboardView } from './components/Dashboard/DashboardView';
 import { CattleListView } from './components/Cattle/CattleListView';
 import { UpdateNotificationBanner } from './components/Common/UpdateNotificationBanner';
@@ -2870,8 +2871,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Contenedor Principal */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 lg:px-6 py-5 sm:py-8 mb-8 space-y-6">
+      {/* Contenedor Principal (con espacio inferior seguro para la barra táctil móvil) */}
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 lg:px-6 pt-4 pb-24 sm:py-8 md:pb-10 space-y-5 sm:space-y-6">
         <Suspense fallback={
           <div className="p-12 flex flex-col items-center justify-center text-slate-400 gap-2">
             <div className="w-7 h-7 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin" />
@@ -3117,6 +3118,23 @@ export default function App() {
 
         </Suspense>
       </main>
+
+      {/* Barra de Navegación Inferior Táctil (Solo Móvil) */}
+      <MobileBottomNav
+        currentView={currentView}
+        setCurrentView={setCurrentView}
+        onOpenNewAnimal={handleOpenNew}
+        onOpenBatchEntry={() => setIsBatchEntryModalOpen(true)}
+        onOpenCalving={handleOpenCalving}
+        onOpenAddExpense={() => {
+          setEditingExpense(null);
+          setIsExpenseModalOpen(true);
+        }}
+        onOpenAddIncome={() => {
+          setEditingIncome(null);
+          setIsIncomeModalOpen(true);
+        }}
+      />
 
       {/* MODALES (Se montan bajo demanda al abrirse para no ejecutar cálculos ocultos en cada render) */}
       <Suspense fallback={null}>

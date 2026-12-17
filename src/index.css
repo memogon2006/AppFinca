@@ -7,11 +7,15 @@
     font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     overflow-x: clip;
     scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply bg-slate-100 text-slate-800 font-sans min-h-screen antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-200;
+    min-height: 100dvh;
     overflow-x: clip;
+    overscroll-behavior-y: none;
     font-feature-settings: 'tnum' 1, 'lnum' 1, 'cv02' 1, 'cv03' 1, 'cv04' 1;
     font-variant-numeric: tabular-nums lining-nums;
     background-image: radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px), radial-gradient(rgba(16, 185, 129, 0.04) 1px, #f1f5f9 1px);
@@ -49,6 +53,39 @@
     min-width: 0;
     width: 100%;
   }
+
+  /* Evitar zoom automático molesto de iOS Safari al enfocar campos en móvil */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/* Ocultar barras de desplazamiento en cintas horizontales táctiles */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Scroll táctil suave en tablas y contenedores desplazables */
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Área segura inferior para celulares con barra gestual (iPhone / Android) */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
 }
 
 /* Custom scrollbars */

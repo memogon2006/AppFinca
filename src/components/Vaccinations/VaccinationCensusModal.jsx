@@ -257,8 +257,8 @@ export function VaccinationCensusModal({
               <span className="text-slate-500 text-[11px] font-bold">Base para Expedición de RUV</span>
             </h4>
 
-            <div className="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-sm">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-x-auto shadow-sm">
+              <table className="w-full min-w-[540px] text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-black uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-700">
                     <th className="p-3">Categoría de Bovinos (ICA / FEDEGAN)</th>

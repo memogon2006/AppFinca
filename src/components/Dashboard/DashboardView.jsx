@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { 
   Users, 
   Scale, 
@@ -27,7 +27,9 @@ import {
   TrendingDown,
   Wallet,
   Handshake,
-  Tag
+  Tag,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { KpiCard } from './KpiCard';
 import { AlertsList } from './AlertsList';
@@ -80,6 +82,7 @@ export function DashboardView({
 }) {
   const { isWorker, currentUser } = useAuth();
   const { isModuleActive } = useActiveModules();
+  const [showMoreMobileActions, setShowMoreMobileActions] = useState(false);
   const { meatPricePerKg } = useFarmPrices(currentUser);
   const activeCattle = cattle.filter(c => c.status === 'Activo');
   const soldCattle = cattle.filter(c => c.status === 'Vendido');
@@ -302,27 +305,104 @@ export function DashboardView({
   }, [audits, auditTick]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       
-      {/* Banner de Bienvenida */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 text-white p-6 sm:p-8 shadow-xl">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-bold">
+      {/* Banner de Bienvenida (Compacto y ergonómico en celular, completo en escritorio) */}
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 text-white p-4 sm:p-7 shadow-xl">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
+          <div className="space-y-1.5 sm:space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-[10px] sm:text-xs font-bold">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Gestión de Finca Ganadera</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              {isWorker ? 'Control de Inventario, Pesos & Manejo de Campo' : 'Control de Inventario, Pesos & Rentabilidad'}
+            <h1 className="text-lg sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
+              {isWorker ? 'Control de Inventario, Pesos & Campo' : 'Control de Inventario, Pesos & Rentabilidad'}
             </h1>
-            <p className="text-emerald-100 text-xs sm:text-sm leading-relaxed">
+            <p className="hidden sm:block text-emerald-100 text-xs sm:text-sm leading-relaxed">
               {isWorker 
                 ? 'Monitorea en tiempo real inventarios, ganancias de peso (GDP), estado de preñez, pesajes y tareas de campo.'
                 : 'Monitorea en tiempo real inventarios, ganancias de peso (GDP), estado de preñez, litros de leche y la rentabilidad neta de tus lotes.'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          {/* ACCIONES RÁPIDAS MÓVIL: Cuadrícula limpia 2x2 + botón desplegable para el resto */}
+          <div className="sm:hidden space-y-2">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={onOpenNewAnimal}
+                className="px-3 py-2.5 rounded-xl bg-emerald-500 active:bg-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition min-h-[44px] cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4 shrink-0" />
+                <span className="truncate">+ Bovino</span>
+              </button>
+
+              {isModuleActive(MODULE_KEYS.WEIGHTS) ? (
+                <button
+                  onClick={() => onNavigate('quickWeigh')}
+                  className="px-3 py-2.5 rounded-xl bg-amber-400 active:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition min-h-[44px] cursor-pointer"
+                >
+                  <Zap className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Báscula Rápida</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => onNavigate('cattle')}
+                  className="px-3 py-2.5 rounded-xl bg-white/15 active:bg-white/25 text-white font-black text-xs flex items-center justify-center gap-1.5 border border-white/20 active:scale-95 transition min-h-[44px] cursor-pointer"
+                >
+                  <Layers className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Inventario</span>
+                </button>
+              )}
+
+              {onOpenCalving ? (
+                <button
+                  onClick={() => onOpenCalving(null)}
+                  className="px-3 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition min-h-[44px] cursor-pointer"
+                >
+                  <Baby className="w-4 h-4 shrink-0 text-pink-200" />
+                  <span className="truncate">Registrar Parto</span>
+                </button>
+              ) : isModuleActive(MODULE_KEYS.CEBA_BATCHES) && onOpenBatchEntry ? (
+                <button
+                  onClick={onOpenBatchEntry}
+                  className="px-3 py-2.5 rounded-xl bg-teal-500 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition min-h-[44px] cursor-pointer"
+                >
+                  <PackagePlus className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Ingreso Lote</span>
+                </button>
+              ) : null}
+
+              {onOpenVaccinationModal ? (
+                <button
+                  onClick={onOpenVaccinationModal}
+                  className="px-3 py-2.5 rounded-xl bg-white/15 active:bg-white/25 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 border border-white/20 active:scale-95 transition min-h-[44px] cursor-pointer"
+                >
+                  <Syringe className="w-4 h-4 shrink-0 text-emerald-300" />
+                  <span className="truncate">Vacunación</span>
+                </button>
+              ) : !isWorker && onOpenAddExpense ? (
+                <button
+                  onClick={onOpenAddExpense}
+                  className="px-3 py-2.5 rounded-xl bg-rose-500/90 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition min-h-[44px] cursor-pointer"
+                >
+                  <TrendingDown className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Gasto Finca</span>
+                </button>
+              ) : null}
+            </div>
+
+            {/* Botón desplegable para el resto de herramientas */}
+            <button
+              type="button"
+              onClick={() => setShowMoreMobileActions(prev => !prev)}
+              className="w-full py-2 px-3 rounded-xl bg-white/10 active:bg-white/20 border border-white/15 text-emerald-100 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+            >
+              <span>{showMoreMobileActions ? 'Ocultar herramientas' : 'Más acciones rápidas (Lote, Gastos, WhatsApp, Checklist...)'}</span>
+              {showMoreMobileActions ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+          </div>
+
+          <div className={`${showMoreMobileActions ? 'grid grid-cols-2 gap-2 sm:flex' : 'hidden sm:flex'} sm:flex-wrap items-center sm:gap-3`}>
             {onOpenCensusModal && (
               <button
                 onClick={onOpenCensusModal}
@@ -519,8 +599,8 @@ export function DashboardView({
         </div>
       )}
 
-      {/* KPIs Clave Principales: 1. Cantidad -> 2. Rendimientos (Biomasa & GDP) -> 3. Valores (Inversión & Utilidad) */}
-      <div className={`grid grid-cols-1 sm:grid-cols-2 ${!isWorker ? 'lg:grid-cols-3 xl:grid-cols-5' : 'lg:grid-cols-4'} gap-3.5 sm:gap-4`}>
+      {/* KPIs Clave Principales: 2 columnas en móvil para ver todo sin scroll infinito */}
+      <div className={`grid grid-cols-2 ${!isWorker ? 'lg:grid-cols-3 xl:grid-cols-5' : 'lg:grid-cols-4'} gap-2.5 sm:gap-4`}>
         
         {/* 1. Cantidad / Inventario Físico */}
         <KpiCard
@@ -586,6 +666,7 @@ export function DashboardView({
             color={realNetProfit >= 0 ? 'emerald' : 'rose'}
             onClick={() => onNavigate && onNavigate('accounting')}
             tooltip="Utilidad neta real de la finca (Ventas de ganado + Leche + Otros ingresos - Gastos de operación)"
+            className="col-span-2 lg:col-span-1"
           />
         )}
 

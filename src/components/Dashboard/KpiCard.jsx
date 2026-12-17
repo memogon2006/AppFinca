@@ -52,34 +52,34 @@ const colorThemes = {
   },
 };
 
-export function KpiCard({ title, value, subtitle, icon: Icon, color = 'emerald', badge, onClick, tooltip }) {
+export function KpiCard({ title, value, subtitle, icon: Icon, color = 'emerald', badge, onClick, tooltip, className = '' }) {
   const theme = colorThemes[color] || colorThemes.emerald;
 
   const strVal = String(value ?? '');
-  // Adaptar tamaño de letra para que cifras millonarias nunca se corten
+  // Adaptar tamaño de letra para que cifras millonarias nunca se corten ni en móvil 2 columnas
   const valueFontSize = strVal.length > 14
-    ? 'text-lg sm:text-xl xl:text-2xl'
+    ? 'text-[15px] sm:text-xl xl:text-2xl'
     : strVal.length > 10
-    ? 'text-xl sm:text-2xl xl:text-3xl'
-    : 'text-2xl sm:text-3xl';
+    ? 'text-lg sm:text-2xl xl:text-3xl'
+    : 'text-xl sm:text-3xl';
 
   return (
     <div
       onClick={onClick}
       title={tooltip || (typeof title === 'string' ? `${title}: ${strVal}` : undefined)}
-      className={`relative overflow-hidden rounded-2xl ${theme.card} p-4 sm:p-5 border shadow-sm dark:shadow-lg dark:backdrop-blur-md transition-all hover:-translate-y-0.5 flex flex-col justify-between ${
+      className={`relative overflow-hidden rounded-2xl ${theme.card} p-3 sm:p-5 border shadow-sm dark:shadow-lg dark:backdrop-blur-md transition-all hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between ${
         onClick ? 'cursor-pointer hover:shadow-md' : ''
-      }`}
+      } ${className}`}
     >
       <div>
         {/* Cabecera: Título e Icono alineados en la fila superior */}
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <p className={`text-[11px] sm:text-xs font-bold uppercase tracking-wider ${theme.title} truncate`}>
+        <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+          <p className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wide ${theme.title} truncate`}>
             {title}
           </p>
           {Icon && (
-            <div className={`p-2 sm:p-2.5 rounded-xl border shadow-sm shrink-0 ${theme.iconBox}`}>
-              <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+            <div className={`p-1.5 sm:p-2.5 rounded-xl border shadow-sm shrink-0 ${theme.iconBox}`}>
+              <Icon className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
             </div>
           )}
         </div>
@@ -96,7 +96,7 @@ export function KpiCard({ title, value, subtitle, icon: Icon, color = 'emerald',
 
       {/* Subtítulo zootécnico / financiero */}
       {(subtitle || badge) && (
-        <div className={`mt-3 pt-2.5 border-t ${theme.divider} flex items-center justify-between text-xs gap-2`}>
+        <div className={`mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t ${theme.divider} flex items-center justify-between text-[10px] sm:text-xs gap-1.5 sm:gap-2`}>
           <span className={`${theme.subtext} font-medium truncate`} title={typeof subtitle === 'string' ? subtitle : undefined}>
             {subtitle}
           </span>
